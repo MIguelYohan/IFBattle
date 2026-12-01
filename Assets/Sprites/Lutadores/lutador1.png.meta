@@ -136,7 +136,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: lutador1_0
+      name: idle
       rect:
         serializedVersion: 2
         x: 33
@@ -144,7 +144,7 @@ TextureImporter:
         width: 275
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -158,7 +158,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_1
+      name: idle2
       rect:
         serializedVersion: 2
         x: 360
@@ -166,7 +166,7 @@ TextureImporter:
         width: 232
         height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -180,37 +180,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_2
+      name: walk
       rect:
         serializedVersion: 2
-        x: 651
-        y: 760
-        width: 259
-        height: 260
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6fb7038db033c86f0800000000000000
-      internalID: -681113317675074570
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_3
-      rect:
-        serializedVersion: 2
-        x: 968
+        x: 967
         y: 757
         width: 237
         height: 264
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -224,7 +202,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_4
+      name: walk2
       rect:
         serializedVersion: 2
         x: 1245
@@ -232,7 +210,7 @@ TextureImporter:
         width: 281
         height: 259
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -246,7 +224,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_5
+      name: punch
       rect:
         serializedVersion: 2
         x: 33
@@ -254,7 +232,7 @@ TextureImporter:
         width: 303
         height: 251
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -268,7 +246,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_6
+      name: punch2
       rect:
         serializedVersion: 2
         x: 361
@@ -276,7 +254,7 @@ TextureImporter:
         width: 259
         height: 247
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -290,29 +268,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_7
-      rect:
-        serializedVersion: 2
-        x: 651
-        y: 509
-        width: 258
-        height: 249
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 79e765dc344dadc90800000000000000
-      internalID: -7144164471196975465
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_8
+      name: kick
       rect:
         serializedVersion: 2
         x: 963
@@ -320,7 +276,7 @@ TextureImporter:
         width: 240
         height: 242
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -334,7 +290,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_9
+      name: kick2
       rect:
         serializedVersion: 2
         x: 1245
@@ -342,7 +298,7 @@ TextureImporter:
         width: 289
         height: 249
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -356,37 +312,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_10
+      name: block
       rect:
         serializedVersion: 2
-        x: 22
-        y: 274
-        width: 242
-        height: 231
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9a50790ac3e816f60800000000000000
-      internalID: 8025852401994368425
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_11
-      rect:
-        serializedVersion: 2
-        x: 360
+        x: 361
         y: 276
         width: 231
         height: 233
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -400,37 +334,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_12
+      name: hurt
       rect:
         serializedVersion: 2
-        x: 651
-        y: 280
+        x: 957
+        y: 289
         width: 249
         height: 225
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7a96175fee22689b0800000000000000
-      internalID: -5078333120098244185
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_13
-      rect:
-        serializedVersion: 2
-        x: 959
-        y: 284
-        width: 249
-        height: 225
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -444,7 +356,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_14
+      name: dash
       rect:
         serializedVersion: 2
         x: 1232
@@ -452,7 +364,7 @@ TextureImporter:
         width: 298
         height: 201
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -466,73 +378,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_15
-      rect:
-        serializedVersion: 2
-        x: 70
-        y: 8
-        width: 184
-        height: 256
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 30b19e47bd5ce2a438750d8ca59fd055
-      internalID: -772825255
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_16
-      rect:
-        serializedVersion: 2
-        x: 360
-        y: 37
-        width: 240
-        height: 237
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cbab3a7113271154fa817686e313b2c6
-      internalID: -318700800
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_17
-      rect:
-        serializedVersion: 2
-        x: 620
-        y: 15
-        width: 304
-        height: 258
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9f6377f02ba8aa74d8cc39b6931016d3
-      internalID: 203317335
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: lutador1_18
+      name: victory
       rect:
         serializedVersion: 2
         x: 957
@@ -540,7 +386,7 @@ TextureImporter:
         width: 244
         height: 268
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -554,7 +400,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: lutador1_19
+      name: knockout
       rect:
         serializedVersion: 2
         x: 1248
@@ -562,7 +408,7 @@ TextureImporter:
         width: 251
         height: 264
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -571,6 +417,28 @@ TextureImporter:
       bones: []
       spriteID: c36706929723e6f42b5742f775c4a59e
       internalID: -221057744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crouch
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 273
+        width: 256
+        height: 226
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec4891d7693f6f341a30865fb81e7bc5
+      internalID: 299188934
       vertices: []
       indices: 
       edges: []
@@ -589,26 +457,27 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      lutador1_0: -7311504412011091032
-      lutador1_1: -1856140674585706797
+      block: -3345083949000732653
+      crouch: 299188934
+      dash: -996226134
+      hurt: 484829976
+      idle: -7311504412011091032
+      idle2: -1856140674585706797
+      kick: -2103157808704446605
+      kick2: 5678694627003262903
+      knockout: -221057744
       lutador1_10: 8025852401994368425
-      lutador1_11: -3345083949000732653
       lutador1_12: -5078333120098244185
-      lutador1_13: 484829976
-      lutador1_14: -996226134
       lutador1_15: -772825255
       lutador1_16: -318700800
       lutador1_17: 203317335
-      lutador1_18: -545197607
-      lutador1_19: -221057744
       lutador1_2: -681113317675074570
-      lutador1_3: 5460110015827362691
-      lutador1_4: -6096817947998541007
-      lutador1_5: 8152148553016601567
-      lutador1_6: -2785069531424538411
       lutador1_7: -7144164471196975465
-      lutador1_8: -2103157808704446605
-      lutador1_9: 5678694627003262903
+      punch: 8152148553016601567
+      punch2: -2785069531424538411
+      victory: -545197607
+      walk: 5460110015827362691
+      walk2: -6096817947998541007
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
