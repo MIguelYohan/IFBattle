@@ -1,16 +1,14 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Audio;
 
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] private GameObject painelConfiguracoes;
     [SerializeField] private GameObject painelBotoes;
-    [SerializeField] private AudioMixer audioMixer;
 
     public void Jogar()
     {
-        SceneManager.LoadScene("Fight"); // nome exato da sua cena de luta
+        SceneManager.LoadScene("Fight"); // troque pelo nome exato da sua cena de luta
     }
 
     public void AbrirConfiguracoes()
@@ -27,13 +25,11 @@ public class MainMenu : MonoBehaviour
 
     public void MudarVolume(float valor)
     {
-        // valor de 0.0001 a 1 no slider
-        audioMixer.SetFloat("Volume", Mathf.Log10(valor) * 20);
+        AudioListener.volume = valor;
     }
 
     public void Sair()
     {
-        Debug.Log("Saindo do jogo...");
         Application.Quit();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
