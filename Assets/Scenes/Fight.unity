@@ -857,7 +857,7 @@ MonoBehaviour:
   - spriteName: knockout
     localX: 0.08
     footY: 0.985
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashColor: {r: 0, g: 0, b: 0, a: 1}
   flashStrength: 0.85
 --- !u!114 &793853196
 MonoBehaviour:
@@ -1293,7 +1293,7 @@ Transform:
   m_GameObject: {fileID: 1345987843}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.313, y: 0.835, z: 0}
+  m_LocalPosition: {x: -0.302, y: 0.94, z: 0}
   m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1477,8 +1477,8 @@ Transform:
   m_GameObject: {fileID: 1668061088}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.030000074, y: -3.0898, z: 0}
-  m_LocalScale: {x: 2.6745157, y: 3.8742287, z: 1}
+  m_LocalPosition: {x: 0.0125, y: -2.5647, z: 0}
+  m_LocalScale: {x: 3.6597707, y: 5.0819116, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1173568264}
@@ -1614,8 +1614,8 @@ Transform:
   m_GameObject: {fileID: 1692635505}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.302, y: 1.19, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.0625, y: 1.0518, z: 0}
+  m_LocalScale: {x: 0.8258, y: 0.8921, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1147145398}
