@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace IFBattle
 {
@@ -41,6 +42,8 @@ namespace IFBattle
         GUIStyle smallStyle;
         GUIStyle popupStyle;
         GUIStyle centerStyle;
+        GUIStyle koStyle;
+        GUIStyle buttonStyle;
 
         float flash1;
         float flash2;
@@ -140,6 +143,24 @@ namespace IFBattle
 
             if (Keyboard.current != null && Keyboard.current[Key.F1].wasPressedThisFrame)
                 showHitboxes = !showHitboxes;
+
+            if (IsMatchEnded() && Keyboard.current != null &&
+                (Keyboard.current[Key.R].wasPressedThisFrame || Keyboard.current[Key.Enter].wasPressedThisFrame))
+            {
+                RestartMatch();
+            }
+        }
+
+        bool IsMatchEnded()
+        {
+            bool p1Dead = player1 != null && player1.IsDefeated;
+            bool p2Dead = player2 != null && player2.IsDefeated;
+            return p1Dead || p2Dead;
+        }
+
+        void RestartMatch()
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
         void OnGUI()
@@ -159,8 +180,12 @@ namespace IFBattle
 
             if (width >= 1500f)
             {
+                bool anyInfinite = (player1 != null && player1.health != null && player1.health.infiniteHealth) ||
+                                   (player2 != null && player2.health != null && player2.health.infiniteHealth);
                 ShadowLabel(new Rect(width * 0.5f - 220f, 34f, 440f, 40f), "IF BATTLE", centerStyle, Color.white);
-                ShadowLabel(new Rect(width * 0.5f - 220f, 74f, 440f, 26f), "PROTOTIPO  -  VIDA INFINITA", smallStyle, new Color(0.8f, 0.85f, 0.95f));
+                ShadowLabel(new Rect(width * 0.5f - 220f, 74f, 440f, 26f),
+                    anyInfinite ? "PROTOTIPO  -  VIDA INFINITA" : "1v1  -  VERSUS",
+                    smallStyle, new Color(0.8f, 0.85f, 0.95f));
             }
 
             DrawLegend(width, height);
@@ -168,6 +193,7 @@ namespace IFBattle
             DrawSparks(scale);
 
             if (showHitboxes) DrawHitboxes(scale, width);
+            if (IsMatchEnded()) DrawMatchOver(width, height);
         }
 
         float PanelWidth(float width) => Mathf.Min(760f, (width - 160f) * 0.5f);
@@ -235,8 +261,63 @@ namespace IFBattle
             ShadowLabel(new Rect(panel.x + 18f, panel.y + 36f, panel.width - 36f, 26f),
                 "P2   SETAS mover   H soco   J chute   K bloquear   L dash", smallStyle, Color2, TextAnchor.MiddleLeft);
             ShadowLabel(new Rect(panel.x + 18f, panel.y + 64f, panel.width - 36f, 24f),
-                "F1 mostra hitboxes (verde = hurtbox, vermelho = hitbox ativa)   -   vida infinita no prototipo", smallStyle,
+                "F1 mostra hitboxes (verde = hurtbox, vermelho = hitbox ativa)", smallStyle,
                 new Color(0.7f, 0.75f, 0.85f), TextAnchor.MiddleLeft);
+        }
+
+        void DrawMatchOver(float width, float height)
+        {
+            bool p1Dead = player1 != null && player1.IsDefeated;
+            bool p2Dead = player2 != null && player2.IsDefeated;
+
+            string title = "K.O.!";
+            string subtitle;
+            Color accent;
+
+            if (p1Dead && p2Dead)
+            {
+                subtitle = "EMPATE!";
+                accent = Color.white;
+            }
+            else if (p2Dead)
+            {
+                subtitle = "JOGADOR 1 VENCEU!";
+                accent = Color1;
+            }
+            else
+            {
+                subtitle = "JOGADOR 2 VENCEU!";
+                accent = Color2;
+            }
+
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect(0f, 0f, width, height), white);
+
+            float boxW = 620f;
+            float boxH = 260f;
+            var box = new Rect(width * 0.5f - boxW * 0.5f, height * 0.5f - boxH * 0.5f, boxW, boxH);
+
+            GUI.color = new Color(0.05f, 0.06f, 0.1f, 0.92f);
+            GUI.DrawTexture(box, white);
+            DrawOutline(box, accent, 4f);
+
+            ShadowLabel(new Rect(box.x, box.y + 24f, box.width, 76f), title, koStyle, new Color(1f, 0.85f, 0.25f));
+            ShadowLabel(new Rect(box.x, box.y + 102f, box.width, 44f), subtitle, centerStyle, accent);
+
+            GUI.color = Color.white;
+            var restartRect = new Rect(box.x + box.width * 0.5f - 170f, box.y + 168f, 340f, 48f);
+            GUI.color = accent;
+            GUI.DrawTexture(restartRect, white);
+            GUI.color = Color.white;
+            if (GUI.Button(restartRect, "JOGAR NOVAMENTE (R)", buttonStyle))
+                RestartMatch();
+
+            if (Application.CanStreamedLevelBeLoaded("MainMenu"))
+            {
+                var menuRect = new Rect(box.x + box.width * 0.5f - 130f, box.y + 224f, 260f, 28f);
+                if (GUI.Button(menuRect, "MENU PRINCIPAL", smallStyle))
+                    SceneManager.LoadScene("MainMenu");
+            }
         }
 
         void DrawPopups(float scale)
@@ -366,6 +447,14 @@ namespace IFBattle
                 smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 18 };
                 popupStyle = new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold };
                 centerStyle = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold };
+                koStyle = new GUIStyle(GUI.skin.label) { fontSize = 64, fontStyle = FontStyle.Bold };
+                buttonStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 22,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                buttonStyle.normal.textColor = new Color(0.03f, 0.04f, 0.07f);
             }
         }
 

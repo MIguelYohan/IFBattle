@@ -724,6 +724,8 @@ MonoBehaviour:
     hurt: {fileID: 5021891844091129784, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
     dash: {fileID: 761673717392226597, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
     crouch: {fileID: -3658413388639725086, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
+    victory: {fileID: -5794338090483270050, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
+    knockout: {fileID: -7120026884766416358, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
   opponent: {fileID: 1147145398}
   arenaCamera: {fileID: 519420033}
   punchAttack:
@@ -732,18 +734,18 @@ MonoBehaviour:
     - sprite: {fileID: 2916900807319958917, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.09
       active: 1
-      hitboxOffset: {x: 0.78, y: 1.08}
-      hitboxSize: {x: 0.8, y: 0.52}
+      hitboxOffset: {x: 1.05, y: 1.48}
+      hitboxSize: {x: 1.05, y: 0.48}
     - sprite: {fileID: 6858668425774824397, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.1
       active: 1
-      hitboxOffset: {x: 0.63, y: 1.1}
-      hitboxSize: {x: 0.55, y: 0.5}
+      hitboxOffset: {x: 0.95, y: 1.45}
+      hitboxSize: {x: 0.9, y: 0.46}
     - sprite: {fileID: 6858668425774824397, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.11
       active: 0
-      hitboxOffset: {x: 0.63, y: 1.1}
-      hitboxSize: {x: 0.55, y: 0.5}
+      hitboxOffset: {x: 0.95, y: 1.45}
+      hitboxSize: {x: 0.9, y: 0.46}
     damage: 6
     hitStun: 0.2
     knockback: 5
@@ -755,18 +757,18 @@ MonoBehaviour:
     - sprite: {fileID: 5264004360269614419, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.11
       active: 1
-      hitboxOffset: {x: 0.6, y: 0.95}
-      hitboxSize: {x: 0.62, y: 0.65}
+      hitboxOffset: {x: 0.95, y: 0.9}
+      hitboxSize: {x: 0.9, y: 0.65}
     - sprite: {fileID: -8669177616272329452, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.12
       active: 1
-      hitboxOffset: {x: 0.75, y: 0.62}
-      hitboxSize: {x: 0.7, y: 0.62}
+      hitboxOffset: {x: 1.12, y: 0.78}
+      hitboxSize: {x: 1.1, y: 0.64}
     - sprite: {fileID: -8669177616272329452, guid: 8b8e2234dbf6a4e4683f8b14395e481e, type: 3}
       duration: 0.15
       active: 0
-      hitboxOffset: {x: 0.75, y: 0.62}
-      hitboxSize: {x: 0.7, y: 0.62}
+      hitboxOffset: {x: 1.12, y: 0.78}
+      hitboxSize: {x: 1.1, y: 0.64}
     damage: 10
     hitStun: 0.3
     knockback: 7
@@ -794,7 +796,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 543b0c5b712adf54f87c07a7b53237ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IFBattle.FighterHealth
-  infiniteHealth: 1
+  infiniteHealth: 0
   maxHealth: 100
   health: 100
   totalDamage: 0
@@ -1064,7 +1066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 543b0c5b712adf54f87c07a7b53237ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IFBattle.FighterHealth
-  infiniteHealth: 1
+  infiniteHealth: 0
   maxHealth: 100
   health: 100
   totalDamage: 0
@@ -1177,6 +1179,8 @@ MonoBehaviour:
     hurt: {fileID: 484829976, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
     dash: {fileID: -996226134, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
     crouch: {fileID: 299188934, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
+    victory: {fileID: -545197607, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
+    knockout: {fileID: -221057744, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
   opponent: {fileID: 793853189}
   arenaCamera: {fileID: 519420033}
   punchAttack:
@@ -1185,18 +1189,18 @@ MonoBehaviour:
     - sprite: {fileID: 8152148553016601567, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.09
       active: 1
-      hitboxOffset: {x: 0.73, y: 1.07}
-      hitboxSize: {x: 0.78, y: 0.52}
+      hitboxOffset: {x: 1.05, y: 1.48}
+      hitboxSize: {x: 1.05, y: 0.48}
     - sprite: {fileID: -2785069531424538411, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.1
       active: 1
-      hitboxOffset: {x: 0.6, y: 1.03}
-      hitboxSize: {x: 0.55, y: 0.5}
+      hitboxOffset: {x: 0.95, y: 1.45}
+      hitboxSize: {x: 0.9, y: 0.46}
     - sprite: {fileID: -2785069531424538411, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.11
       active: 0
-      hitboxOffset: {x: 0.6, y: 1.03}
-      hitboxSize: {x: 0.55, y: 0.5}
+      hitboxOffset: {x: 0.95, y: 1.45}
+      hitboxSize: {x: 0.9, y: 0.46}
     damage: 6
     hitStun: 0.2
     knockback: 5
@@ -1208,18 +1212,18 @@ MonoBehaviour:
     - sprite: {fileID: -2103157808704446605, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.11
       active: 1
-      hitboxOffset: {x: 0.58, y: 0.85}
-      hitboxSize: {x: 0.62, y: 0.78}
+      hitboxOffset: {x: 0.95, y: 0.9}
+      hitboxSize: {x: 0.9, y: 0.65}
     - sprite: {fileID: 5678694627003262903, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.12
       active: 1
-      hitboxOffset: {x: 0.73, y: 0.6}
-      hitboxSize: {x: 0.7, y: 0.68}
+      hitboxOffset: {x: 1.12, y: 0.78}
+      hitboxSize: {x: 1.1, y: 0.64}
     - sprite: {fileID: 5678694627003262903, guid: 9b2ef52405ee32c478e372f0e45d5719, type: 3}
       duration: 0.15
       active: 0
-      hitboxOffset: {x: 0.73, y: 0.6}
-      hitboxSize: {x: 0.7, y: 0.68}
+      hitboxOffset: {x: 1.12, y: 0.78}
+      hitboxSize: {x: 1.1, y: 0.64}
     damage: 10
     hitStun: 0.3
     knockback: 7

@@ -13,12 +13,12 @@ namespace IFBattle
     }
 
     /// <summary>
-    /// Vida do lutador. No prototipo infiniteHealth fica ligado: a barra
-    /// nunca esvazia, mas todo dano e contabilizado e marcado visualmente.
+    /// Vida do lutador. Contabiliza dano, bloqueios e dispara o evento
+    /// de derrota quando a vida chega a zero.
     /// </summary>
     public class FighterHealth : MonoBehaviour
     {
-        public bool infiniteHealth = true;
+        public bool infiniteHealth = false;
         public float maxHealth = 100f;
         public float health = 100f;
 
@@ -30,6 +30,7 @@ namespace IFBattle
 
         public event Action<HitEvent> Damaged;
         public event Action<HitEvent> Blocked;
+        public event Action Defeated;
 
         public bool IsDefeated => !infiniteHealth && health <= 0f;
 
@@ -39,16 +40,34 @@ namespace IFBattle
             health = maxHealth;
         }
 
+        public void ResetHealth()
+        {
+            if (maxHealth <= 0f) maxHealth = 100f;
+            health = maxHealth;
+            totalDamage = 0f;
+            hitsTaken = 0;
+            hitsBlocked = 0;
+            lastDamage = 0;
+        }
+
         public void RegisterDamage(HitEvent hit)
         {
             totalDamage += hit.damage;
             lastDamage = Mathf.RoundToInt(hit.damage);
             hitsTaken++;
 
+            bool justDefeated = false;
             if (!infiniteHealth)
+            {
+                bool wasDefeated = health <= 0f;
                 health = Mathf.Max(0f, health - hit.damage);
+                justDefeated = !wasDefeated && health <= 0f;
+            }
 
             Damaged?.Invoke(hit);
+
+            if (justDefeated)
+                Defeated?.Invoke();
         }
 
         public void RegisterBlock(HitEvent hit)
