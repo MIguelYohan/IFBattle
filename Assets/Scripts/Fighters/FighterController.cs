@@ -10,7 +10,9 @@ namespace IFBattle
         Block,
         Attack,
         Hurt,
-        Dash
+        Dash,
+        Victory,
+        Knockout
     }
 
     [System.Serializable]
@@ -24,6 +26,8 @@ namespace IFBattle
         public Sprite hurt;
         public Sprite dash;
         public Sprite crouch;
+        public Sprite victory;
+        public Sprite knockout;
     }
 
     /// <summary>
@@ -59,6 +63,10 @@ namespace IFBattle
         public float arenaMinX = -7.6f;
         public float arenaMaxX = 7.6f;
 
+        [Header("Hurtbox / Agachar")]
+        public Vector2 crouchColliderSize = new Vector2(1.7f, 1.2f);
+        public Vector2 crouchColliderOffset = new Vector2(0f, 0.6f);
+
         [Header("Feedback")]
         public Color blockFlashColor = new Color(0.55f, 0.9f, 1f);
         public Color hurtFlashColor = new Color(1f, 0.28f, 0.22f);
@@ -69,8 +77,13 @@ namespace IFBattle
 
         public bool HasActiveHitbox => attackHitbox != null && attackHitbox.Active;
         public Rect ActiveHitboxRect => attackHitbox != null ? attackHitbox.WorldRect : default;
+        public bool IsDefeated => state == FighterState.Knockout || (health != null && health.IsDefeated);
 
         Rigidbody2D rb;
+        BoxCollider2D hurtbox;
+        Vector2 standingColliderSize = new Vector2(1.7f, 2.3f);
+        Vector2 standingColliderOffset = new Vector2(0f, 1.15f);
+        FighterController opponentController;
         float poseTimer;
         int poseIndex;
         float dashTimer;
@@ -87,6 +100,12 @@ namespace IFBattle
         void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            hurtbox = GetComponent<BoxCollider2D>();
+            if (hurtbox != null)
+            {
+                standingColliderSize = hurtbox.size;
+                standingColliderOffset = hurtbox.offset;
+            }
             if (input == null) input = GetComponent<FighterInput>();
             if (visuals == null) visuals = GetComponent<FighterVisuals>();
             if (health == null) health = GetComponent<FighterHealth>();
@@ -116,9 +135,14 @@ namespace IFBattle
                     if (others[i] != this)
                     {
                         opponent = others[i].transform;
+                        opponentController = others[i];
                         break;
                     }
                 }
+            }
+            else
+            {
+                opponentController = opponent.GetComponent<FighterController>();
             }
 
             if (arenaCamera == null) arenaCamera = ArenaCamera.Instance;
@@ -149,6 +173,13 @@ namespace IFBattle
                 case FighterState.Dash:
                     UpdateDash(dt);
                     break;
+                case FighterState.Victory:
+                    SetVelocityX(0f);
+                    break;
+                case FighterState.Knockout:
+                    knockbackVelocity = Mathf.MoveTowards(knockbackVelocity, 0f, 26f * dt);
+                    SetVelocityX(knockbackVelocity);
+                    break;
             }
 
             ClampToArena();
@@ -156,6 +187,18 @@ namespace IFBattle
 
         void UpdateGroundActions(float dt)
         {
+            if (IsDefeated)
+            {
+                EnterKnockout(0f);
+                return;
+            }
+
+            if (opponentController != null && opponentController.IsDefeated)
+            {
+                EnterVictory();
+                return;
+            }
+
             FaceOpponent();
 
             if (blockStunTimer > 0f)
@@ -257,6 +300,7 @@ namespace IFBattle
             state = newState;
             poseTimer = 0f;
             poseIndex = 0;
+            UpdateHurtbox();
 
             if (visuals == null) return;
 
@@ -268,6 +312,24 @@ namespace IFBattle
                 case FighterState.Block: visuals.SetPose(sprites.block); break;
                 case FighterState.Hurt: visuals.SetPose(sprites.hurt); break;
                 case FighterState.Dash: visuals.SetPose(sprites.dash); break;
+                case FighterState.Victory: visuals.SetPose(sprites.victory != null ? sprites.victory : sprites.idle); break;
+                case FighterState.Knockout: visuals.SetPose(sprites.knockout != null ? sprites.knockout : sprites.hurt); break;
+            }
+        }
+
+        void UpdateHurtbox()
+        {
+            if (hurtbox == null) return;
+
+            if (state == FighterState.Crouch)
+            {
+                hurtbox.size = crouchColliderSize;
+                hurtbox.offset = crouchColliderOffset;
+            }
+            else
+            {
+                hurtbox.size = standingColliderSize;
+                hurtbox.offset = standingColliderOffset;
             }
         }
 
@@ -284,6 +346,7 @@ namespace IFBattle
             FaceOpponent();
             currentAttack = attack;
             state = FighterState.Attack;
+            UpdateHurtbox();
             attackTime = 0f;
             attackFrameIndex = -1;
             attackHasHit = false;
@@ -351,11 +414,13 @@ namespace IFBattle
             Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f);
             for (int i = 0; i < hits.Length; i++)
             {
+                if (hits[i].isTrigger) continue;
+
                 FighterHealth otherHealth = hits[i].GetComponentInParent<FighterHealth>();
                 if (otherHealth == null || otherHealth == health) continue;
 
                 FighterController defender = otherHealth.GetComponent<FighterController>();
-                if (defender == null) continue;
+                if (defender == null || defender.IsDefeated) continue;
 
                 attackHasHit = true;
                 defender.ReceiveHit(currentAttack, this, center);
@@ -379,6 +444,7 @@ namespace IFBattle
             dashTimer = dashDuration;
             dashCooldownTimer = dashCooldown;
             state = FighterState.Dash;
+            UpdateHurtbox();
             SetVelocityX(facing * dashSpeed);
 
             if (visuals != null) visuals.SetPose(sprites.dash);
@@ -417,7 +483,8 @@ namespace IFBattle
         public void ReceiveHit(AttackDefinition attack, FighterController attacker, Vector2 hitPoint)
         {
             if (attack == null) return;
-            if (state == FighterState.Hurt) return; // i-frames curtos durante o hurt
+            if (state == FighterState.Hurt || state == FighterState.Knockout || state == FighterState.Victory || IsDefeated)
+                return; // i-frames curtos durante o hurt e protecao apos fim da luta
 
             float dir = Mathf.Sign(transform.position.x - attacker.transform.position.x);
             if (dir == 0f) dir = -attacker.facing;
@@ -449,7 +516,16 @@ namespace IFBattle
 
             if (health != null) health.RegisterDamage(hit);
 
+            if (health != null && health.IsDefeated)
+            {
+                EnterKnockout(dir * attack.knockback);
+                if (attacker != null) attacker.EnterVictory();
+                if (arenaCamera != null) arenaCamera.Shake(0.42f, 0.25f);
+                return;
+            }
+
             state = FighterState.Hurt;
+            UpdateHurtbox();
             hurtTimer = attack.hitStun;
             knockbackVelocity = dir * attack.knockback;
             SetVelocityX(knockbackVelocity);
@@ -466,6 +542,31 @@ namespace IFBattle
 
             if (arenaCamera != null)
                 arenaCamera.Shake(attack.damage >= 10f ? 0.30f : 0.18f, 0.16f);
+        }
+
+        public void EnterKnockout(float initialKnockback)
+        {
+            currentAttack = null;
+            attackFrameIndex = -1;
+            if (attackHitbox != null) attackHitbox.Hide();
+
+            knockbackVelocity = initialKnockback;
+            SetVelocityX(knockbackVelocity);
+            SetState(FighterState.Knockout, true);
+
+            if (visuals != null) visuals.Flash(hurtFlashColor, 0.20f);
+        }
+
+        public void EnterVictory()
+        {
+            if (state == FighterState.Knockout || IsDefeated) return;
+
+            currentAttack = null;
+            attackFrameIndex = -1;
+            if (attackHitbox != null) attackHitbox.Hide();
+
+            SetVelocityX(0f);
+            SetState(FighterState.Victory, true);
         }
 
         void ClampToArena()

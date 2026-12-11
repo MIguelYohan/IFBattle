@@ -177,7 +177,7 @@ namespace IFBattle.EditorTools
             visuals.anchors = BuildAnchors(playerIndex == 1 ? FighterSpriteMetrics.Player1 : FighterSpriteMetrics.Player2, sprites);
 
             FighterHealth health = GetOrAdd<FighterHealth>(go);
-            health.infiniteHealth = true;
+            health.infiniteHealth = false;
             health.maxHealth = 100f;
             health.health = 100f;
 
@@ -217,6 +217,8 @@ namespace IFBattle.EditorTools
                 hurt = GetSprite(sprites, "hurt"),
                 dash = GetSprite(sprites, "dash"),
                 crouch = GetSprite(sprites, "crouch"),
+                victory = GetSprite(sprites, "victory"),
+                knockout = GetSprite(sprites, "knockout"),
             };
             controller.punchAttack = MakePunch(playerIndex, sprites);
             controller.kickAttack = MakeKick(playerIndex, sprites);
@@ -235,8 +237,6 @@ namespace IFBattle.EditorTools
 
         static AttackDefinition MakePunch(int playerIndex, Dictionary<string, Sprite> sprites)
         {
-            bool p1 = playerIndex == 1;
-
             return new AttackDefinition
             {
                 displayName = "Soco",
@@ -252,24 +252,24 @@ namespace IFBattle.EditorTools
                         sprite = GetSprite(sprites, "punch"),
                         duration = 0.09f,
                         active = true,
-                        hitboxOffset = p1 ? new Vector2(0.73f, 1.07f) : new Vector2(0.78f, 1.08f),
-                        hitboxSize = new Vector2(p1 ? 0.78f : 0.80f, 0.52f),
+                        hitboxOffset = new Vector2(1.05f, 1.48f),
+                        hitboxSize = new Vector2(1.05f, 0.48f),
                     },
                     new AttackFrame
                     {
                         sprite = GetSprite(sprites, "punch2"),
                         duration = 0.10f,
                         active = true,
-                        hitboxOffset = p1 ? new Vector2(0.60f, 1.03f) : new Vector2(0.63f, 1.10f),
-                        hitboxSize = new Vector2(0.55f, 0.50f),
+                        hitboxOffset = new Vector2(0.95f, 1.45f),
+                        hitboxSize = new Vector2(0.90f, 0.46f),
                     },
                     new AttackFrame
                     {
                         sprite = GetSprite(sprites, "punch2"),
                         duration = 0.11f,
                         active = false,
-                        hitboxOffset = p1 ? new Vector2(0.60f, 1.03f) : new Vector2(0.63f, 1.10f),
-                        hitboxSize = new Vector2(0.55f, 0.50f),
+                        hitboxOffset = new Vector2(0.95f, 1.45f),
+                        hitboxSize = new Vector2(0.90f, 0.46f),
                     },
                 }
             };
@@ -277,8 +277,6 @@ namespace IFBattle.EditorTools
 
         static AttackDefinition MakeKick(int playerIndex, Dictionary<string, Sprite> sprites)
         {
-            bool p1 = playerIndex == 1;
-
             return new AttackDefinition
             {
                 displayName = "Chute",
@@ -294,24 +292,24 @@ namespace IFBattle.EditorTools
                         sprite = GetSprite(sprites, "kick"),
                         duration = 0.11f,
                         active = true,
-                        hitboxOffset = p1 ? new Vector2(0.58f, 0.85f) : new Vector2(0.60f, 0.95f),
-                        hitboxSize = new Vector2(0.62f, p1 ? 0.78f : 0.65f),
+                        hitboxOffset = new Vector2(0.95f, 0.90f),
+                        hitboxSize = new Vector2(0.90f, 0.65f),
                     },
                     new AttackFrame
                     {
                         sprite = GetSprite(sprites, "kick2"),
                         duration = 0.12f,
                         active = true,
-                        hitboxOffset = p1 ? new Vector2(0.73f, 0.60f) : new Vector2(0.75f, 0.62f),
-                        hitboxSize = new Vector2(0.70f, p1 ? 0.68f : 0.62f),
+                        hitboxOffset = new Vector2(1.12f, 0.78f),
+                        hitboxSize = new Vector2(1.10f, 0.64f),
                     },
                     new AttackFrame
                     {
                         sprite = GetSprite(sprites, "kick2"),
                         duration = 0.15f,
                         active = false,
-                        hitboxOffset = p1 ? new Vector2(0.73f, 0.60f) : new Vector2(0.75f, 0.62f),
-                        hitboxSize = new Vector2(0.70f, p1 ? 0.68f : 0.62f),
+                        hitboxOffset = new Vector2(1.12f, 0.78f),
+                        hitboxSize = new Vector2(1.10f, 0.64f),
                     },
                 }
             };
