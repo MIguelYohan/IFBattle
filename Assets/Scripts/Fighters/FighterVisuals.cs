@@ -65,6 +65,33 @@ namespace IFBattle
             }
         }
 
+        /// <summary>
+        /// Registra/atualiza o ajuste de um sprite em tempo de execucao. Usado
+        /// pelas habilidades que carregam sprites proprios (ex.: arremesso).
+        /// </summary>
+        public void RegisterAnchor(string spriteName, float localX, float footY)
+        {
+            if (string.IsNullOrEmpty(spriteName)) return;
+
+            var anchor = new FrameAnchor { spriteName = spriteName, localX = localX, footY = footY };
+
+            if (anchors == null) anchors = Array.Empty<FrameAnchor>();
+            for (int i = 0; i < anchors.Length; i++)
+            {
+                if (anchors[i].spriteName != spriteName) continue;
+                anchors[i] = anchor;
+                anchorMap[spriteName] = anchor;
+                if (currentSprite != null && currentSprite.name == spriteName) ApplyTransform();
+                return;
+            }
+
+            Array.Resize(ref anchors, anchors.Length + 1);
+            anchors[anchors.Length - 1] = anchor;
+            anchorMap[spriteName] = anchor;
+
+            if (currentSprite != null && currentSprite.name == spriteName) ApplyTransform();
+        }
+
         FrameAnchor GetAnchor(Sprite sprite)
         {
             if (anchorMap.Count == 0) BuildMap();

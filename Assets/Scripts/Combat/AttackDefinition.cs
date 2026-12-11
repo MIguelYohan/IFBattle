@@ -24,6 +24,9 @@ namespace IFBattle
 
         [Tooltip("Tamanho da hitbox em unidades locais do sprite.")]
         public Vector2 hitboxSize = new Vector2(0.7f, 0.5f);
+
+        [Tooltip("Se ligado, este frame solta um projetil (ex.: arremesso do Jogador 2).")]
+        public bool spawnProjectile;
     }
 
     [Serializable]
@@ -38,6 +41,9 @@ namespace IFBattle
         public float knockback = 5f;
         public float blockStun = 0.10f;
         public float blockKnockback = 2f;
+
+        [Tooltip("Se ligado, este ataque tambem acerta quem esta agachado.")]
+        public bool hitsCrouching;
 
         public float TotalDuration
         {

@@ -11,6 +11,7 @@ namespace IFBattle
         Attack,
         Hurt,
         Dash,
+        Rush,
         Victory,
         Knockout
     }
@@ -55,6 +56,12 @@ namespace IFBattle
         public AttackDefinition punchAttack = new AttackDefinition();
         public AttackDefinition kickAttack = new AttackDefinition();
 
+        [Header("Habilidades especiais")]
+        [Tooltip("Adicionado sozinho ao Jogador 2 (tecla U).")]
+        public ThrowAbility throwAbility;
+        [Tooltip("Adicionado sozinho ao Jogador 1 (tecla B).")]
+        public SpeedRushAbility rushAbility;
+
         [Header("Movimento")]
         public float moveSpeed = 4.5f;
         public float dashSpeed = 13f;
@@ -79,6 +86,12 @@ namespace IFBattle
         public Rect ActiveHitboxRect => attackHitbox != null ? attackHitbox.WorldRect : default;
         public bool IsDefeated => state == FighterState.Knockout || (health != null && health.IsDefeated);
 
+        /// <summary>True depois que o FightManager declarou o fim da luta.</summary>
+        public bool FightOver => fightOver;
+
+        /// <summary>True durante as travessias da super velocidade (o pinguim passa direto).</summary>
+        public bool IsInvulnerable => rushInvulnerable;
+
         Rigidbody2D rb;
         BoxCollider2D hurtbox;
         Vector2 standingColliderSize = new Vector2(1.7f, 2.3f);
@@ -96,6 +109,28 @@ namespace IFBattle
         float attackTime;
         int attackFrameIndex = -1;
         bool attackHasHit;
+        bool fightOver;
+
+        enum RushPhase
+        {
+            None,
+            Windup,
+            Forward,
+            Turn,
+            Return,
+            Recover
+        }
+
+        RushPhase rushPhase = RushPhase.None;
+        float rushX;
+        float rushTimer;
+        float rushTrailTimer;
+        float rushStartX;
+        float rushTargetX;
+        int rushDirection = 1;
+        bool rushHasHit;
+        bool rushInvulnerable;
+        AttackDefinition rushAttack;
 
         void Awake()
         {
@@ -146,7 +181,24 @@ namespace IFBattle
             }
 
             if (arenaCamera == null) arenaCamera = ArenaCamera.Instance;
+
+            FightManager.EnsureExists();
+            SetupAbilities();
             SetState(FighterState.Idle, true);
+        }
+
+        void SetupAbilities()
+        {
+            if (playerIndex == 1)
+            {
+                if (rushAbility == null) rushAbility = GetComponent<SpeedRushAbility>();
+                if (rushAbility == null) rushAbility = gameObject.AddComponent<SpeedRushAbility>();
+            }
+            else if (playerIndex == 2)
+            {
+                if (throwAbility == null) throwAbility = GetComponent<ThrowAbility>();
+                if (throwAbility == null) throwAbility = gameObject.AddComponent<ThrowAbility>();
+            }
         }
 
         void FixedUpdate()
@@ -173,6 +225,9 @@ namespace IFBattle
                 case FighterState.Dash:
                     UpdateDash(dt);
                     break;
+                case FighterState.Rush:
+                    UpdateRush(dt);
+                    break;
                 case FighterState.Victory:
                     SetVelocityX(0f);
                     break;
@@ -187,6 +242,12 @@ namespace IFBattle
 
         void UpdateGroundActions(float dt)
         {
+            if (fightOver)
+            {
+                SetVelocityX(0f);
+                return;
+            }
+
             if (IsDefeated)
             {
                 EnterKnockout(0f);
@@ -215,7 +276,7 @@ namespace IFBattle
                 return;
             }
 
-            // Prioridade: ataque > dash > bloqueio > agachar > andar
+            // Prioridade: ataque > especiais > dash > bloqueio > agachar > andar
             if (input.ConsumePunch())
             {
                 StartAttack(punchAttack);
@@ -225,6 +286,19 @@ namespace IFBattle
             if (input.ConsumeKick())
             {
                 StartAttack(kickAttack);
+                return;
+            }
+
+            // Habilidades especiais (P1 = super velocidade, P2 = arremesso).
+            if (rushAbility != null && rushAbility.TryBegin())
+            {
+                StartRush();
+                return;
+            }
+
+            if (throwAbility != null && throwAbility.TryBeginThrow())
+            {
+                StartThrow();
                 return;
             }
 
@@ -312,6 +386,7 @@ namespace IFBattle
                 case FighterState.Block: visuals.SetPose(sprites.block); break;
                 case FighterState.Hurt: visuals.SetPose(sprites.hurt); break;
                 case FighterState.Dash: visuals.SetPose(sprites.dash); break;
+                case FighterState.Rush: visuals.SetPose(sprites.dash != null ? sprites.dash : sprites.crouch); break;
                 case FighterState.Victory: visuals.SetPose(sprites.victory != null ? sprites.victory : sprites.idle); break;
                 case FighterState.Knockout: visuals.SetPose(sprites.knockout != null ? sprites.knockout : sprites.hurt); break;
             }
@@ -355,6 +430,12 @@ namespace IFBattle
             ApplyAttackFrame(0);
         }
 
+        void StartThrow()
+        {
+            if (throwAbility == null || throwAbility.Definition == null) return;
+            StartAttack(throwAbility.Definition);
+        }
+
         void ApplyAttackFrame(int index)
         {
             if (currentAttack == null || index < 0 || index >= currentAttack.frames.Length) return;
@@ -365,6 +446,9 @@ namespace IFBattle
             if (visuals != null) visuals.SetPose(frame.sprite);
             if (attackHitbox != null)
                 attackHitbox.SetShape(frame.hitboxOffset, frame.hitboxSize, facing, frame.active);
+
+            if (frame.spawnProjectile && throwAbility != null)
+                throwAbility.SpawnProjectile();
         }
 
         void UpdateAttack(float dt)
@@ -420,7 +504,7 @@ namespace IFBattle
                 if (otherHealth == null || otherHealth == health) continue;
 
                 FighterController defender = otherHealth.GetComponent<FighterController>();
-                if (defender == null || defender.IsDefeated) continue;
+                if (defender == null || defender.IsDefeated || defender.FightOver || defender.IsInvulnerable) continue;
 
                 attackHasHit = true;
                 defender.ReceiveHit(currentAttack, this, center);
@@ -464,6 +548,215 @@ namespace IFBattle
             }
         }
 
+        void StartRush()
+        {
+            if (rushAbility == null) return;
+
+            currentAttack = null;
+            attackFrameIndex = -1;
+            if (attackHitbox != null) attackHitbox.Hide();
+
+            rushStartX = transform.position.x;
+            rushX = rushStartX;
+            rushDirection = facing;
+            if (opponent != null)
+            {
+                float dx = opponent.position.x - transform.position.x;
+                if (Mathf.Abs(dx) >= 0.05f) rushDirection = dx > 0f ? 1 : -1;
+            }
+
+            facing = rushDirection;
+            if (visuals != null) visuals.SetFacing(facing);
+
+            rushPhase = RushPhase.Windup;
+            rushTimer = rushAbility.windupTime;
+            rushHasHit = false;
+            rushInvulnerable = false;
+            rushAttack = null;
+            state = FighterState.Rush;
+            UpdateHurtbox();
+            SetRushX(rushX);
+
+            if (visuals != null) visuals.SetPose(sprites.crouch != null ? sprites.crouch : sprites.dash);
+        }
+
+        void UpdateRush(float dt)
+        {
+            if (rushAbility == null || fightOver)
+            {
+                StopRush();
+                return;
+            }
+
+            switch (rushPhase)
+            {
+                case RushPhase.Windup:
+                    SetVelocityX(0f);
+                    rushTimer -= dt;
+                    if (rushTimer <= 0f) BeginRushForward();
+                    break;
+                case RushPhase.Forward:
+                    UpdateRushPass(dt, rushDirection, true);
+                    break;
+                case RushPhase.Turn:
+                    SetVelocityX(0f);
+                    rushTimer -= dt;
+                    if (rushTimer <= 0f) BeginRushReturn();
+                    break;
+                case RushPhase.Return:
+                    UpdateRushPass(dt, -rushDirection, false);
+                    break;
+                case RushPhase.Recover:
+                    SetVelocityX(0f);
+                    rushTimer -= dt;
+                    if (rushTimer <= 0f) FinishRush();
+                    break;
+            }
+        }
+
+        void BeginRushForward()
+        {
+            rushPhase = RushPhase.Forward;
+            rushAttack = rushAbility.ForwardAttack;
+            rushHasHit = false;
+            rushInvulnerable = true;
+            rushTimer = rushAbility.maxPassTime;
+            rushTrailTimer = 0f;
+            rushTargetX = rushDirection > 0 ? arenaMaxX : arenaMinX;
+
+            if (visuals != null) visuals.SetPose(sprites.dash != null ? sprites.dash : sprites.crouch);
+        }
+
+        void UpdateRushPass(float dt, int direction, bool forwardPass)
+        {
+            rushTimer -= dt;
+
+            rushX += direction * rushAbility.rushSpeed * dt;
+            SetRushX(rushX);
+            SpawnRushTrail(dt);
+
+            if (!rushHasHit) rushHasHit = TryRushHit(rushAttack);
+
+            bool reached = direction > 0 ? rushX >= rushTargetX : rushX <= rushTargetX;
+            if (!reached && rushTimer > 0f) return;
+
+            if (reached) SetRushX(rushTargetX);
+
+            if (forwardPass) BeginRushTurn();
+            else BeginRushRecover();
+        }
+
+        void BeginRushTurn()
+        {
+            rushPhase = RushPhase.Turn;
+            rushTimer = rushAbility.turnTime;
+            rushInvulnerable = false;
+            SetVelocityX(0f);
+
+            facing = -rushDirection;
+            if (visuals != null)
+            {
+                visuals.SetFacing(facing);
+                visuals.SetPose(sprites.crouch != null ? sprites.crouch : sprites.dash);
+            }
+        }
+
+        void BeginRushReturn()
+        {
+            rushPhase = RushPhase.Return;
+            rushAttack = rushAbility.ReturnAttack;
+            rushHasHit = false;
+            rushInvulnerable = true;
+            rushTimer = rushAbility.maxPassTime;
+            rushTrailTimer = 0f;
+            rushTargetX = rushStartX;
+
+            if (visuals != null) visuals.SetPose(sprites.dash != null ? sprites.dash : sprites.crouch);
+        }
+
+        void BeginRushRecover()
+        {
+            rushPhase = RushPhase.Recover;
+            rushTimer = rushAbility.recoverTime;
+            rushInvulnerable = false;
+            SetVelocityX(0f);
+
+            if (visuals != null) visuals.SetPose(sprites.crouch != null ? sprites.crouch : sprites.idle);
+        }
+
+        void FinishRush()
+        {
+            StopRush();
+
+            bool wantBlock = input != null && input.BlockHeld;
+            SetState(wantBlock ? FighterState.Block : FighterState.Idle);
+            SetVelocityX(0f);
+        }
+
+        void StopRush()
+        {
+            rushPhase = RushPhase.None;
+            rushAttack = null;
+            rushInvulnerable = false;
+            SetVelocityX(0f);
+        }
+
+        void SetRushX(float x)
+        {
+            rushX = x;
+
+            if (rb != null)
+            {
+                rb.position = new Vector2(x, rb.position.y);
+                rb.linearVelocity = Vector2.zero;
+            }
+            else
+            {
+                Vector3 p = transform.position;
+                p.x = x;
+                transform.position = p;
+            }
+        }
+
+        void SpawnRushTrail(float dt)
+        {
+            if (visuals == null || visuals.spriteRenderer == null) return;
+
+            rushTrailTimer -= dt;
+            if (rushTrailTimer > 0f) return;
+
+            rushTrailTimer = Mathf.Max(0.01f, rushAbility.trailInterval);
+            AfterImage.Spawn(visuals.spriteRenderer, rushAbility.trailColor, rushAbility.trailLifetime);
+        }
+
+        bool TryRushHit(AttackDefinition attack)
+        {
+            if (attack == null) return false;
+
+            Vector2 size = hurtbox != null ? hurtbox.size : standingColliderSize;
+            Vector2 offset = hurtbox != null ? hurtbox.offset : standingColliderOffset;
+            Vector2 center = new Vector2(rushX, transform.position.y) + offset;
+
+            Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].isTrigger) continue;
+
+                FighterHealth otherHealth = hits[i].GetComponentInParent<FighterHealth>();
+                if (otherHealth == null || otherHealth == health) continue;
+
+                FighterController defender = otherHealth.GetComponent<FighterController>();
+                if (defender == null || defender == this || defender.IsDefeated || defender.FightOver) continue;
+                if (defender.IsInvulnerable) continue;
+                if (!attack.hitsCrouching && defender.state == FighterState.Crouch) continue;
+
+                defender.ReceiveHit(attack, this, center);
+                return true;
+            }
+
+            return false;
+        }
+
         void UpdateHurt(float dt)
         {
             hurtTimer -= dt;
@@ -483,7 +776,7 @@ namespace IFBattle
         public void ReceiveHit(AttackDefinition attack, FighterController attacker, Vector2 hitPoint)
         {
             if (attack == null) return;
-            if (state == FighterState.Hurt || state == FighterState.Knockout || state == FighterState.Victory || IsDefeated)
+            if (IsInvulnerable || fightOver || state == FighterState.Hurt || state == FighterState.Knockout || state == FighterState.Victory || IsDefeated)
                 return; // i-frames curtos durante o hurt e protecao apos fim da luta
 
             float dir = Mathf.Sign(transform.position.x - attacker.transform.position.x);
@@ -524,6 +817,8 @@ namespace IFBattle
                 return;
             }
 
+            if (rushPhase != RushPhase.None) StopRush();
+
             state = FighterState.Hurt;
             UpdateHurtbox();
             hurtTimer = attack.hitStun;
@@ -546,6 +841,7 @@ namespace IFBattle
 
         public void EnterKnockout(float initialKnockback)
         {
+            StopRush();
             currentAttack = null;
             attackFrameIndex = -1;
             if (attackHitbox != null) attackHitbox.Hide();
@@ -561,12 +857,30 @@ namespace IFBattle
         {
             if (state == FighterState.Knockout || IsDefeated) return;
 
+            StopRush();
             currentAttack = null;
             attackFrameIndex = -1;
             if (attackHitbox != null) attackHitbox.Hide();
 
             SetVelocityX(0f);
             SetState(FighterState.Victory, true);
+        }
+
+        /// <summary>
+        /// Chamado pelo FightManager quando a luta acaba, para congelar as
+        /// habilidades e fixar a pose de vitoria/derrota.
+        /// </summary>
+        public void EndFight(bool won)
+        {
+            if (fightOver) return;
+
+            fightOver = true;
+            StopRush();
+
+            if (won)
+                EnterVictory();
+            else if (state != FighterState.Knockout)
+                EnterKnockout(0f);
         }
 
         void ClampToArena()

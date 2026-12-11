@@ -257,9 +257,9 @@ namespace IFBattle
             DrawOutline(panel, new Color(1f, 1f, 1f, 0.12f), 2f);
 
             ShadowLabel(new Rect(panel.x + 18f, panel.y + 8f, panel.width - 36f, 26f),
-                "P1   WASD mover   Z soco   X chute   C bloquear   V dash", smallStyle, Color1, TextAnchor.MiddleLeft);
+                "P1   WASD mover   Z soco   X chute   C bloquear   V dash   B super", smallStyle, Color1, TextAnchor.MiddleLeft);
             ShadowLabel(new Rect(panel.x + 18f, panel.y + 36f, panel.width - 36f, 26f),
-                "P2   SETAS mover   H soco   J chute   K bloquear   L dash", smallStyle, Color2, TextAnchor.MiddleLeft);
+                "P2   SETAS mover   H soco   J chute   K bloquear   L dash   U arremesso", smallStyle, Color2, TextAnchor.MiddleLeft);
             ShadowLabel(new Rect(panel.x + 18f, panel.y + 64f, panel.width - 36f, 24f),
                 "F1 mostra hitboxes (verde = hurtbox, vermelho = hitbox ativa)", smallStyle,
                 new Color(0.7f, 0.75f, 0.85f), TextAnchor.MiddleLeft);
